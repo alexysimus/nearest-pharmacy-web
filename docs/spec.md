@@ -6,10 +6,12 @@ Offline-first web app for finding the nearest pharmacy in Finland. Shares the ex
 
 - **Desktop (`>= 1024px`):** Side-by-side Split View.
   - Left panel: Calm ambient header with `FI | EN | SV` toggle, location status bar (`Use my location`, `Change location`), search box, `Open now` filter + result count, top 10 pharmacy cards + `Show more` button, privacy & ODbL footer.
-  - Right panel: Full-height interactive Leaflet map (Carto Positron pale Nordic tiles) covering all of Finland, status-colored pharmacy pins, user location marker, `Locate me` button, `© OpenStreetMap` attribution, and inline offline notice if tiles cannot load.
-- **Mobile (`< 1024px`):** HSL-style Map + Bottom Sheet (`Peek` / `Half` / `Full`).
-  - Supports both vertical drag gestures and a **1-tap pill handle toggle** (cycles snap states without requiring swipes).
-- **Bidirectional Map-List Sync:** Selecting a pharmacy card pans the map smoothly (`flyTo`) and highlights its pin. Clicking a map pin highlights and scrolls to its card.
+  - Right panel: Full-height interactive Leaflet map (OpenStreetMap standard tiles with subtle calm Nordic CSS filter) covering all of Finland, status-colored pharmacy pins, user location marker, `Locate me` button, linked `© OpenStreetMap contributors` attribution, and inline offline notice if tiles cannot load.
+- **Mobile (`< 1024px`):** Seamless Map + Bottom Sheet with drag pill merged directly into the Nordic gradient header:
+  - Collapsed (~76px visible: pill + title + count only; language toggle stays inside expanded body).
+  - 1-tap pill toggle between **Collapsed** and **75% expanded** (keeping top 25% of map visible).
+  - Slow drag stops freely anywhere; fast flick up/down snaps to **75%** (or 92% ceiling) / **Collapsed**.
+- **Bidirectional Map-List Sync:** Selecting a pharmacy card pans the map smoothly (`flyTo`) — offset upward on mobile via pixel projection so the pin stays centered in the visible map strip above the bottom sheet — and highlights its pin. Clicking a map pin highlights the marker and opens the detail modal directly without expanding the nearby list.
 
 ## 2. Modals & Flows
 

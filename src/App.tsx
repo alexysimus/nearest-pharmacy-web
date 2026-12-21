@@ -43,7 +43,7 @@ export default function App() {
 
   const now = useNow();
   const reducedMotion = usePrefersReducedMotion();
-  const sheet = useBottomSheet('half');
+  const sheet = useBottomSheet(true);
 
   const handleGpsCoords = useCallback((coords: Coordinates) => {
     setUserLocation(coords);
@@ -80,24 +80,27 @@ export default function App() {
     return result;
   }, [rankedWithStatus, openNowOnly, query]);
 
-  const handleSelectFromList = useCallback((id: string) => {
-    setSelectedId(id);
-    setSelectionOrigin('list');
-  }, []);
+  const handleSelectFromList = useCallback(
+    (id: string) => {
+      sheet.capSheetRatio(0.72);
+      setSelectedId(id);
+      setSelectionOrigin('list');
+    },
+    [sheet],
+  );
 
+  // Pure Option A (Apple Maps style): pin tap highlights pin & opens Detail Dialog directly
+  // without expanding the nearby list or yanking the mobile bottom sheet open.
   const handleSelectFromMap = useCallback(
     (id: string) => {
-      const idx = filteredPharmacies.findIndex((p) => p.id === id);
-      if (idx >= 0 && idx >= visibleCount) {
-        setVisibleCount(idx + 1);
-      }
-      if (sheet.snap === 'peek') {
-        sheet.setSnap('half');
-      }
+      const target = filteredPharmacies.find((p) => p.id === id) ?? null;
       setSelectedId(id);
       setSelectionOrigin('map');
+      if (target) {
+        setDetailPharmacy(target);
+      }
     },
-    [filteredPharmacies, visibleCount, sheet],
+    [filteredPharmacies],
   );
 
   const handleSelectPreset = useCallback(
@@ -159,33 +162,50 @@ export default function App() {
     <div className="app-shell relative flex flex-col lg:flex-row">
       {/* Side Panel (Desktop >= 1024px) / Bottom Sheet (Mobile < 1024px) */}
       <aside
+        ref={sheet.sheetRef}
         aria-label={t(locale, 'appTitle')}
         style={{ transform: sheet.transformStyle }}
         className={`mobile-sheet absolute inset-x-0 bottom-0 z-20 flex h-[92dvh] flex-col overflow-hidden rounded-t-[24px] border-t border-[#E7EAF0] bg-[#F5F6F9] shadow-[0_-12px_36px_rgba(11,27,49,0.16)] lg:static lg:h-full lg:w-[430px] lg:shrink-0 lg:!transform-none lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none xl:w-[460px] ${
           sheet.isDragging ? 'dragging' : ''
         }`}
       >
-        {/* Mobile sheet drag handle + 1-tap snap toggle */}
-        <div className="flex shrink-0 justify-center bg-[#FBF8F5] pt-2 pb-1 lg:hidden">
-          <button
-            type="button"
-            aria-label={t(locale, 'sheetHandleLabel')}
+        {/* Seamless Nordic ambient header (drag pill merged directly inside on mobile) */}
+        <header className="ambient-header shrink-0 border-b border-[#E7EAF0] px-4 pt-1.5 pb-3.5 sm:px-5 lg:pt-5">
+          {/* Mobile draggable top handle + compact collapsed bar (~76px total) */}
+          <div
             style={{ touchAction: 'none' }}
-            className="flex min-h-7 w-24 cursor-grab items-center justify-center rounded-full active:cursor-grabbing"
-            {...sheet.handleProps}
+            className="select-none lg:hidden"
+            {...sheet.dragZoneProps}
           >
-            <span className="h-1.5 w-11 rounded-full bg-[#B9C2D4]" aria-hidden="true" />
-          </button>
-        </div>
+            <div className="flex justify-center pt-1 pb-1">
+              <button
+                type="button"
+                aria-expanded={sheet.isExpanded}
+                aria-label={t(locale, 'sheetHandleLabel')}
+                onClick={sheet.handleClick}
+                className="flex min-h-6 w-24 cursor-grab items-center justify-center rounded-full active:cursor-grabbing"
+              >
+                <span className="h-1.5 w-11 rounded-full bg-[#B9C2D4]" aria-hidden="true" />
+              </button>
+            </div>
 
-        {/* Calm Nordic ambient header */}
-        <header className="ambient-header shrink-0 border-b border-[#E7EAF0] px-4 pt-3 pb-3.5 sm:px-5 lg:pt-5">
-          <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex h-10 items-center justify-between gap-2 pb-1">
+              <span className="truncate text-xl font-semibold tracking-[-0.025em] leading-tight text-[#0B1B31]">
+                {t(locale, 'appTitle')}
+              </span>
+              <span className="shrink-0 rounded-full border border-[#E7EAF0] bg-white/80 px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#33415C]">
+                {filteredPharmacies.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Desktop heading + FI | EN | SV toggle (on mobile, toggle sits cleanly inside expanded body) */}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2.5 lg:mt-0 lg:items-start">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] leading-tight text-[#0B1B31]">
+              <h1 className="hidden text-2xl font-semibold tracking-[-0.025em] leading-tight text-[#0B1B31] lg:block">
                 {t(locale, 'appTitle')}
               </h1>
-              <p className="mt-0.5 text-[13px] text-[#66738D]">{t(locale, 'appSubtitle')}</p>
+              <p className="text-[13px] text-[#66738D] lg:mt-0.5">{t(locale, 'appSubtitle')}</p>
             </div>
 
             {/* FI | EN | SV in-place language toggle */}
@@ -362,6 +382,7 @@ export default function App() {
           locale={locale}
           isLocating={geo.mode === 'locating'}
           reducedMotion={reducedMotion}
+          bottomObstructionPx={sheet.visibleHeightPx}
           onSelectFromMap={handleSelectFromMap}
           onLocateMe={geo.requestLocation}
         />

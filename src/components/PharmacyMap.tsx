@@ -13,8 +13,21 @@ interface PharmacyMapProps {
   locale: Locale;
   isLocating: boolean;
   reducedMotion: boolean;
+  bottomObstructionPx: number;
   onSelectFromMap: (id: string) => void;
   onLocateMe: () => void;
+}
+
+function getOffsetCenter(
+  map: L.Map,
+  lat: number,
+  lon: number,
+  zoom: number,
+  bottomObstructionPx: number,
+): L.LatLng {
+  if (bottomObstructionPx <= 0) return L.latLng(lat, lon);
+  const projected = map.project([lat, lon], zoom);
+  return map.unproject(projected.add([0, bottomObstructionPx / 2]), zoom);
 }
 
 const STATUS_COLORS: Readonly<Record<OpenStatus, { fill: string; stroke: string }>> = {
@@ -23,7 +36,7 @@ const STATUS_COLORS: Readonly<Record<OpenStatus, { fill: string; stroke: string 
   closed: { fill: '#B42318', stroke: '#7A160F' },
 };
 
-const CARTO_POSITRON_URL = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 function createTooltipElement(name: string): HTMLElement {
   const span = document.createElement('span');
@@ -39,6 +52,7 @@ export function PharmacyMap({
   locale,
   isLocating,
   reducedMotion,
+  bottomObstructionPx,
   onSelectFromMap,
   onLocateMe,
 }: PharmacyMapProps) {
@@ -73,12 +87,11 @@ export function PharmacyMap({
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    const tileLayer = L.tileLayer(CARTO_POSITRON_URL, {
+    const tileLayer = L.tileLayer(OSM_TILE_URL, {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
       maxZoom: 19,
-      subdomains: 'abcd',
-      referrerPolicy: 'no-referrer',
+      referrerPolicy: 'strict-origin-when-cross-origin',
     });
 
     tileLayer.on('tileerror', () => {
@@ -194,11 +207,19 @@ export function PharmacyMap({
     userMarker.setLatLng(nextLatLng);
     userMarker.bringToFront();
 
-    map.flyTo(nextLatLng, 14, {
+    const targetZoom = 14;
+    const offsetCenter = getOffsetCenter(
+      map,
+      userLocation.latitude,
+      userLocation.longitude,
+      targetZoom,
+      bottomObstructionPx,
+    );
+    map.flyTo(offsetCenter, targetZoom, {
       animate: !reducedMotion,
       duration: 0.45,
     });
-  }, [userLocation.latitude, userLocation.longitude, reducedMotion]);
+  }, [userLocation.latitude, userLocation.longitude, reducedMotion, bottomObstructionPx]);
 
   // Highlight selected pharmacy ring & flyTo when selected from list
   useEffect(() => {
@@ -228,12 +249,20 @@ export function PharmacyMap({
     ring.bringToFront();
 
     if (selectionOrigin === 'list') {
-      map.flyTo([target.latitude, target.longitude], Math.max(map.getZoom(), 15), {
+      const targetZoom = Math.max(map.getZoom(), 15);
+      const offsetCenter = getOffsetCenter(
+        map,
+        target.latitude,
+        target.longitude,
+        targetZoom,
+        bottomObstructionPx,
+      );
+      map.flyTo(offsetCenter, targetZoom, {
         animate: !reducedMotion,
         duration: 0.45,
       });
     }
-  }, [selectedId, selectionOrigin, pharmacies, reducedMotion]);
+  }, [selectedId, selectionOrigin, pharmacies, reducedMotion, bottomObstructionPx]);
 
   return (
     <div className="relative h-full w-full bg-[#EEF2F6]">
@@ -257,7 +286,7 @@ export function PharmacyMap({
         onClick={onLocateMe}
         disabled={isLocating}
         aria-label={t(locale, 'locationLocateMe')}
-        className="absolute right-3 bottom-8 z-[400] inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E7EAF0] bg-white/95 px-3.5 text-sm font-medium text-[#0B1B31] shadow-md backdrop-blur hover:bg-[#FAFBFD] disabled:opacity-70"
+        className="absolute right-3 bottom-[106px] z-[400] inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E7EAF0] bg-white/95 px-3.5 text-sm font-medium text-[#0B1B31] shadow-md backdrop-blur hover:bg-[#FAFBFD] disabled:opacity-70 lg:bottom-8"
       >
         <svg
           width="16"

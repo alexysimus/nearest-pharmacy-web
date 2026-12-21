@@ -4,7 +4,7 @@ Self-contained product and engineering guardrails for both human contributors an
 
 ## 1. Healthcare-Grade Privacy
 - **On-device coordinates only:** User latitude and longitude stay strictly on the device in memory. Never transmit exact coordinates to any search or routing API, never log coordinates to console/analytics, and never place coordinates in URLs or query parameters.
-- **Map tile boundary:** Interactive map tiles load on demand from OpenStreetMap/Carto (`referrerPolicy="no-referrer"`) only while online. Keep required `© OpenStreetMap` attribution visible and ensure the full offline pharmacy list works immediately when tiles fail or the device is offline.
+- **Map tile boundary:** Interactive map tiles load on demand from OpenStreetMap (`tile.openstreetmap.org`) using `referrerPolicy="strict-origin-when-cross-origin"` (origin only, required by the OSMF Tile Usage Policy; never sends URL paths, GPS coordinates, or search queries). Keep visible `© OpenStreetMap contributors` attribution linked to `https://www.openstreetmap.org/copyright`, respect default HTTP caching, and ensure the full offline pharmacy list works immediately when tiles fail or the device is offline.
 - **Zero trackers, zero cookies:** No third-party analytics, ad SDKs, or tracking cookies.
 - **Explicit external handoff:** Open external directions links only on an explicit user tap (`rel="noopener noreferrer"`).
 

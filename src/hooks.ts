@@ -43,94 +43,199 @@ export function useGeolocation(onCoords: (coords: Coordinates) => void) {
   return { mode, requestLocation, markManual };
 }
 
-export type SheetSnap = 'peek' | 'half' | 'full';
+const COLLAPSED_VISIBLE_PX = 76;
+const EXPANDED_HEIGHT_RATIO = 0.75;
+const SHEET_MAX_HEIGHT_RATIO = 0.92;
+const FLICK_VELOCITY_THRESHOLD = 0.45; // px/ms
+const DRAG_MOVE_THRESHOLD_PX = 6;
+const COLLAPSED_TOLERANCE_PX = 24;
 
-/** Percentage of viewport height hidden below the bottom edge for each snap point */
-const SNAP_TRANSLATE_PCT: Readonly<Record<SheetSnap, number>> = {
-  full: 0,
-  half: 44,
-  peek: 72,
-};
+function measureSheetBounds() {
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const sheetHeight = Math.round(vh * SHEET_MAX_HEIGHT_RATIO);
+  const maxTranslate = Math.max(0, sheetHeight - COLLAPSED_VISIBLE_PX);
+  const expandedTranslate = Math.max(0, Math.round(sheetHeight - vh * EXPANDED_HEIGHT_RATIO));
+  return { sheetHeight, maxTranslate, expandedTranslate };
+}
 
-export function useBottomSheet(initialSnap: SheetSnap = 'half') {
-  const [snap, setSnap] = useState<SheetSnap>(initialSnap);
-  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+export function useBottomSheet(initialExpanded = true) {
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const [translateY, setTranslateY] = useState<number>(() => {
+    const { maxTranslate, expandedTranslate } = measureSheetBounds();
+    return initialExpanded ? expandedTranslate : maxTranslate;
+  });
   const [isDragging, setIsDragging] = useState(false);
-  const startYRef = useRef<number | null>(null);
-  const movedRef = useRef(false);
+  const [sheetHeight, setSheetHeight] = useState<number>(() => measureSheetBounds().sheetHeight);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
 
-  const cycleSnap = useCallback(() => {
-    setSnap((current) => {
-      if (current === 'peek') return 'half';
-      if (current === 'half') return 'full';
-      return 'half';
-    });
+  const boundsRef = useRef(measureSheetBounds());
+  const currentYRef = useRef(translateY);
+  const startYRef = useRef<number | null>(null);
+  const startTranslateRef = useRef(0);
+  const movedRef = useRef(false);
+  const lastSampleRef = useRef<{ y: number; t: number } | null>(null);
+  const velocityRef = useRef(0);
+
+  const applyTransform = useCallback((y: number) => {
+    currentYRef.current = y;
+    const el = sheetRef.current;
+    if (el) {
+      el.style.transform = `translate3d(0, ${y}px, 0)`;
+    }
   }, []);
 
-  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLButtonElement>) => {
+  const commitTranslate = useCallback(
+    (y: number) => {
+      const clamped = clamp(Math.round(y), 0, boundsRef.current.maxTranslate);
+      applyTransform(clamped);
+      setTranslateY(clamped);
+    },
+    [applyTransform],
+  );
+
+  // Keep pixel bounds accurate on viewport resize / mobile chrome collapse
+  useEffect(() => {
+    const handleResize = () => {
+      const prevMax = boundsRef.current.maxTranslate;
+      const wasCollapsed = currentYRef.current >= prevMax - COLLAPSED_TOLERANCE_PX;
+      const nextBounds = measureSheetBounds();
+      boundsRef.current = nextBounds;
+      setSheetHeight(nextBounds.sheetHeight);
+      setIsDesktop(window.innerWidth >= 1024);
+      if (wasCollapsed) {
+        commitTranslate(nextBounds.maxTranslate);
+      } else {
+        commitTranslate(clamp(currentYRef.current, 0, nextBounds.maxTranslate));
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [commitTranslate]);
+
+  const isCollapsed = translateY >= boundsRef.current.maxTranslate - COLLAPSED_TOLERANCE_PX;
+  const isExpanded = !isCollapsed;
+
+  const toggle = useCallback(() => {
+    const { maxTranslate, expandedTranslate } = boundsRef.current;
+    const currentlyCollapsed = currentYRef.current >= maxTranslate - COLLAPSED_TOLERANCE_PX;
+    commitTranslate(currentlyCollapsed ? expandedTranslate : maxTranslate);
+  }, [commitTranslate]);
+
+  const openExpanded = useCallback(() => {
+    commitTranslate(boundsRef.current.expandedTranslate);
+  }, [commitTranslate]);
+
+  const capSheetRatio = useCallback(
+    (maxRatio = 0.72) => {
+      if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
+      const vh = window.innerHeight;
+      const bounds = measureSheetBounds();
+      boundsRef.current = bounds;
+      const currentVisible = Math.max(0, bounds.sheetHeight - currentYRef.current);
+      if (currentVisible > vh * 0.78) {
+        const targetTranslate = Math.max(0, Math.round(bounds.sheetHeight - vh * maxRatio));
+        commitTranslate(targetTranslate);
+      }
+    },
+    [commitTranslate],
+  );
+
+  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    boundsRef.current = measureSheetBounds();
     startYRef.current = e.clientY;
+    startTranslateRef.current = currentYRef.current;
     movedRef.current = false;
+    velocityRef.current = 0;
+    lastSampleRef.current = { y: e.clientY, t: e.timeStamp };
     setIsDragging(true);
-    setDragOffsetPx(0);
     e.currentTarget.setPointerCapture?.(e.pointerId);
   }, []);
 
-  const handlePointerMove = useCallback((e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (startYRef.current === null) return;
-    const delta = e.clientY - startYRef.current;
-    if (Math.abs(delta) > 6) {
-      movedRef.current = true;
-    }
-    setDragOffsetPx(delta);
-  }, []);
+  const handlePointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLElement>) => {
+      if (startYRef.current === null) return;
+      const delta = e.clientY - startYRef.current;
+      if (Math.abs(delta) > DRAG_MOVE_THRESHOLD_PX) {
+        movedRef.current = true;
+      }
+
+      const prev = lastSampleRef.current;
+      if (prev && e.timeStamp > prev.t) {
+        velocityRef.current = (e.clientY - prev.y) / (e.timeStamp - prev.t);
+      }
+      lastSampleRef.current = { y: e.clientY, t: e.timeStamp };
+
+      const nextY = clamp(startTranslateRef.current + delta, 0, boundsRef.current.maxTranslate);
+      applyTransform(nextY);
+    },
+    [applyTransform],
+  );
 
   const handlePointerEnd = useCallback(() => {
     if (startYRef.current === null) return;
-    const delta = dragOffsetPx;
     const didMove = movedRef.current;
+    const vy = velocityRef.current;
+    const y = currentYRef.current;
+    const { maxTranslate, expandedTranslate } = boundsRef.current;
+
     startYRef.current = null;
+    lastSampleRef.current = null;
     setIsDragging(false);
-    setDragOffsetPx(0);
 
     if (!didMove) {
       return;
     }
 
-    setSnap((current) => {
-      if (delta < -60) {
-        return current === 'peek' ? 'half' : 'full';
-      }
-      if (delta > 60) {
-        return current === 'full' ? 'half' : 'peek';
-      }
-      return current;
-    });
-  }, [dragOffsetPx]);
+    if (vy <= -FLICK_VELOCITY_THRESHOLD) {
+      // Fast flick up: snap to 75%, or up to 92% ceiling if already pulled above 75%
+      commitTranslate(y < expandedTranslate - 16 ? 0 : expandedTranslate);
+      return;
+    }
+
+    if (vy >= FLICK_VELOCITY_THRESHOLD) {
+      // Fast flick down: collapse tightly to ~76px bar
+      commitTranslate(maxTranslate);
+      return;
+    }
+
+    // Slow drag: stop exactly where the user released
+    commitTranslate(y);
+  }, [commitTranslate]);
 
   const handleClick = useCallback(() => {
     if (movedRef.current) {
       movedRef.current = false;
       return;
     }
-    cycleSnap();
-  }, [cycleSnap]);
+    toggle();
+  }, [toggle]);
 
-  const transformStyle = isDragging
-    ? `translateY(calc(${SNAP_TRANSLATE_PCT[snap]}% + ${dragOffsetPx}px))`
-    : `translateY(${SNAP_TRANSLATE_PCT[snap]}%)`;
+  const visibleHeightPx = isDesktop ? 0 : Math.max(0, sheetHeight - translateY);
 
   return {
-    snap,
-    setSnap,
+    sheetRef,
+    isCollapsed,
+    isExpanded,
     isDragging,
-    transformStyle,
-    handleProps: {
+    visibleHeightPx,
+    transformStyle: `translate3d(0, ${translateY}px, 0)`,
+    openExpanded,
+    capSheetRatio,
+    toggle,
+    dragZoneProps: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
       onPointerUp: handlePointerEnd,
       onPointerCancel: handlePointerEnd,
-      onClick: handleClick,
     },
+    handleClick,
   };
 }
 

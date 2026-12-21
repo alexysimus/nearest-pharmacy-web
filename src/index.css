@@ -100,16 +100,34 @@ body,
   background: var(--status-closed-dot);
 }
 
-/* Native modal dialog best practices: pure CSS background scroll containment */
+/* Native modal dialog best practices: pure CSS scroll containment + top-layer animation */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog::backdrop {
+dialog.app-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog {
+    transform: scale(0.96);
+  }
+}
+
+dialog.app-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(11, 27, 49, 0.38);
-  backdrop-filter: blur(2px);
+  background: rgba(11, 27, 49, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
 }
 
 dialog.app-dialog[open] {
@@ -125,11 +143,48 @@ dialog.app-dialog[open] {
   color: var(--color-ink-primary);
   box-shadow: 0 24px 60px rgba(11, 27, 49, 0.22);
   overflow: hidden;
+  opacity: 1;
 }
 
-/* Mobile HSL-style bottom sheet */
+@starting-style {
+  dialog.app-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog[open] {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    dialog.app-dialog[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+dialog.app-dialog[open]::backdrop {
+  background: rgba(11, 27, 49, 0.38);
+  backdrop-filter: blur(2px);
+}
+
+@starting-style {
+  dialog.app-dialog[open]::backdrop {
+    background: rgba(11, 27, 49, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Mobile bottom sheet: GPU-composited translate3d + damped spring easing (with cubic-bezier fallback) */
 .mobile-sheet {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-property: transform;
+  transition-duration: 320ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.6%,
+    1.041 22.1%, 1.038 25.1%, 1.013 31.8%, 0.999 38.7%, 0.996 47.4%, 1
+  );
   will-change: transform;
 }
 
@@ -149,6 +204,11 @@ dialog.app-dialog[open] {
   background: #EEF2F6;
 }
 
+/* Calm Nordic desaturation applied strictly to base map tiles (markers stay sharp) */
+.leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.04) contrast(0.95);
+}
+
 .leaflet-control-attribution {
   font-size: 11px !important;
   background: rgba(255, 255, 255, 0.88) !important;
@@ -157,6 +217,13 @@ dialog.app-dialog[open] {
 
 .leaflet-control-attribution a {
   color: var(--color-lang-pill-text) !important;
+}
+
+/* Keep OSM attribution visible above the collapsed ~76px mobile sheet */
+@media (max-width: 1023px) {
+  .leaflet-bottom.leaflet-right {
+    bottom: 76px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
