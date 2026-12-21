@@ -15,7 +15,9 @@ import {
 } from './lib/i18n';
 import { getOpenStatus } from './lib/openingHours';
 import {
+  CITY_PRESETS,
   DEFAULT_LOCATION,
+  getPresetName,
   rankPharmacies,
   type CityPreset,
   type Coordinates,
@@ -32,7 +34,8 @@ export default function App() {
     latitude: DEFAULT_LOCATION.latitude,
     longitude: DEFAULT_LOCATION.longitude,
   });
-  const [locationLabel, setLocationLabel] = useState<string>(DEFAULT_LOCATION.name);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(DEFAULT_LOCATION.id);
+  const [customLocationLabel, setCustomLocationLabel] = useState<string>(DEFAULT_LOCATION.name);
   const [query, setQuery] = useState('');
   const [openNowOnly, setOpenNowOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
@@ -106,7 +109,8 @@ export default function App() {
   const handleSelectPreset = useCallback(
     (preset: CityPreset) => {
       setUserLocation({ latitude: preset.latitude, longitude: preset.longitude });
-      setLocationLabel(preset.name);
+      setSelectedPresetId(preset.id);
+      setCustomLocationLabel(preset.name);
       geo.markManual();
       setSelectedId(null);
       setSelectionOrigin(null);
@@ -118,7 +122,8 @@ export default function App() {
   const handleApplyCustomCoords = useCallback(
     (coords: Coordinates, label: string) => {
       setUserLocation(coords);
-      setLocationLabel(label);
+      setSelectedPresetId(null);
+      setCustomLocationLabel(label);
       geo.markManual();
       setSelectedId(null);
       setSelectionOrigin(null);
@@ -135,6 +140,12 @@ export default function App() {
       setVisibleCount(INITIAL_VISIBLE_COUNT);
     }
   }, [query]);
+
+  const locationLabel = useMemo(() => {
+    if (!selectedPresetId) return customLocationLabel;
+    const preset = CITY_PRESETS.find((item) => item.id === selectedPresetId);
+    return preset ? getPresetName(preset, locale) : customLocationLabel;
+  }, [selectedPresetId, customLocationLabel, locale]);
 
   const locationStatusText = useMemo(() => {
     switch (geo.mode) {

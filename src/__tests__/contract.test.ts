@@ -3,10 +3,12 @@ import fixtures from '../../shared/fixtures/contract_fixtures.json';
 import en from '../../shared/copy/en.json';
 import fi from '../../shared/copy/fi.json';
 import sv from '../../shared/copy/sv.json';
-import { isOpenAtInstant } from '../lib/openingHours';
+import { formatOpeningHours, isOpenAtInstant } from '../lib/openingHours';
 import {
+  CITY_PRESETS,
   formatDistance,
   getDirectionsUrl,
+  getPresetName,
   haversineKm,
   isValidFinlandCoords,
   parseCoordinateInput,
@@ -96,5 +98,58 @@ describe('URL, phone, distance, and coordinate safety', () => {
     const url = getDirectionsUrl(60.169575, 24.939536);
     expect(url).toBe('https://www.openstreetmap.org/directions?to=60.169575,24.939536');
     expect(url.includes('from=')).toBe(false);
+  });
+});
+
+describe('render-time opening hours and city preset localization', () => {
+  it('formats standard multiline OSM opening hours in EN, FI, and SV', () => {
+    const raw = 'Mo-Fr 08:00-20:00; Sa 09:00-18:00; Su,PH off';
+    expect(formatOpeningHours(raw, 'en')).toEqual([
+      'Mon-Fri 08:00-20:00',
+      'Sat 09:00-18:00',
+      'Sun, Public holidays Closed',
+    ]);
+    expect(formatOpeningHours(raw, 'fi')).toEqual([
+      'ma-pe 08:00-20:00',
+      'la 09:00-18:00',
+      'su, pyhäpäivinä suljettu',
+    ]);
+    expect(formatOpeningHours(raw, 'sv')).toEqual([
+      'mån-fre 08:00-20:00',
+      'lör 09:00-18:00',
+      'sön, helgdagar stängt',
+    ]);
+  });
+
+  it('localizes 24/7 and preserves quoted comments verbatim', () => {
+    expect(formatOpeningHours('24/7', 'en')).toEqual(['Open 24/7']);
+    expect(formatOpeningHours('24/7', 'fi')).toEqual(['Avoinna 24/7']);
+    expect(formatOpeningHours('24/7', 'sv')).toEqual(['Öppet 24/7']);
+
+    expect(formatOpeningHours('Mo-Fr 09:00-17:00 "kesäisin; closed"', 'fi')).toEqual([
+      'ma-pe 09:00-17:00 "kesäisin; closed"',
+    ]);
+  });
+
+  it('returns an empty list for missing or blank opening hours', () => {
+    expect(formatOpeningHours(null, 'en')).toEqual([]);
+    expect(formatOpeningHours(undefined, 'fi')).toEqual([]);
+    expect(formatOpeningHours('   ', 'sv')).toEqual([]);
+  });
+
+  it('localizes city presets across EN, FI, and SV without em-dashes', () => {
+    const turku = CITY_PRESETS.find((preset) => preset.id === 'turku');
+    const espoo = CITY_PRESETS.find((preset) => preset.id === 'espoo-tapiola');
+    expect(turku && getPresetName(turku, 'fi')).toBe('Turku');
+    expect(turku && getPresetName(turku, 'sv')).toBe('Åbo');
+    expect(espoo && getPresetName(espoo, 'sv')).toBe('Esbo, Hagalund');
+
+    for (const preset of CITY_PRESETS) {
+      for (const locale of ['en', 'fi', 'sv'] as const) {
+        const label = getPresetName(preset, locale);
+        expect(label.trim().length).toBeGreaterThan(0);
+        expect(label.includes('\u2014')).toBe(false);
+      }
+    }
   });
 });

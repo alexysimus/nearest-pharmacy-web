@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useDialogLightDismiss } from '../hooks';
 import { NUMBER_LOCALES, t, type Locale } from '../lib/i18n';
+import { formatOpeningHours } from '../lib/openingHours';
 import {
   formatDistance,
   formatFullAddress,
@@ -114,9 +115,23 @@ export function PharmacyDetailDialog({ pharmacy, locale, onClose }: PharmacyDeta
               <h3 className="text-xs font-semibold uppercase tracking-wide text-[#66738D]">
                 {t(locale, 'detailHours')}
               </h3>
-              <p className="mt-1 rounded-xl bg-[#F5F6F9] px-3 py-2 text-sm text-[#0B1B31] break-words">
-                {pharmacy.openingHours?.trim() || t(locale, 'detailHoursMissing')}
-              </p>
+              {(() => {
+                const lines = formatOpeningHours(pharmacy.openingHours, locale);
+                if (lines.length === 0) {
+                  return (
+                    <p className="mt-1 rounded-xl bg-[#F5F6F9] px-3 py-2 text-sm text-[#66738D] break-words">
+                      {t(locale, 'detailHoursMissing')}
+                    </p>
+                  );
+                }
+                return (
+                  <ul className="mt-1 space-y-1 rounded-xl bg-[#F5F6F9] px-3 py-2 text-sm text-[#0B1B31] tabular-nums break-words">
+                    {lines.map((line, index) => (
+                      <li key={`${index}-${line}`}>{line}</li>
+                    ))}
+                  </ul>
+                );
+              })()}
               <p className="mt-1.5 text-xs text-[#66738D]">{t(locale, 'detailTimezoneNote')}</p>
             </div>
 

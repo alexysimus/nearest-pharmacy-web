@@ -4,6 +4,7 @@ import { useDialogLightDismiss } from '../hooks';
 import { t, type Locale } from '../lib/i18n';
 import {
   CITY_PRESETS,
+  getPresetName,
   isValidFinlandCoords,
   parseCoordinateInput,
   type CityPreset,
@@ -103,7 +104,7 @@ export function LocationPickerDialog({
                 }}
                 className="flex min-h-11 items-center justify-between rounded-xl border border-[#E7EAF0] bg-white px-3.5 text-left text-sm font-medium text-[#0B1B31] hover:bg-[#FAFBFD]"
               >
-                <span className="truncate">{preset.name}</span>
+                <span className="truncate">{getPresetName(preset, locale)}</span>
                 <span className="ml-2 shrink-0 text-xs tabular-nums text-[#66738D]">
                   {preset.latitude.toFixed(2)}, {preset.longitude.toFixed(2)}
                 </span>

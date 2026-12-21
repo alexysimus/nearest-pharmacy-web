@@ -23,6 +23,7 @@ export interface Coordinates {
 export interface CityPreset extends Coordinates {
   id: string;
   name: string;
+  names: Readonly<Record<'en' | 'fi' | 'sv', string>>;
 }
 
 export const EARTH_RADIUS_KM = 6371.0;
@@ -30,17 +31,66 @@ export const EARTH_RADIUS_KM = 6371.0;
 export const DEFAULT_LOCATION: CityPreset = {
   id: 'helsinki-central',
   name: 'Helsinki Central',
+  names: {
+    en: 'Helsinki Central',
+    fi: 'Helsingin keskusta',
+    sv: 'Helsingfors centrum',
+  },
   latitude: 60.1699,
   longitude: 24.9384,
 };
 
 export const CITY_PRESETS: readonly CityPreset[] = [
   DEFAULT_LOCATION,
-  { id: 'espoo-tapiola', name: 'Espoo Tapiola', latitude: 60.1756, longitude: 24.8058 },
-  { id: 'tampere', name: 'Tampere', latitude: 61.4978, longitude: 23.761 },
-  { id: 'turku', name: 'Turku', latitude: 60.4518, longitude: 22.2666 },
-  { id: 'oulu', name: 'Oulu', latitude: 65.0121, longitude: 25.4651 },
+  {
+    id: 'espoo-tapiola',
+    name: 'Espoo, Tapiola',
+    names: {
+      en: 'Espoo, Tapiola',
+      fi: 'Espoo, Tapiola',
+      sv: 'Esbo, Hagalund',
+    },
+    latitude: 60.1756,
+    longitude: 24.8058,
+  },
+  {
+    id: 'tampere',
+    name: 'Tampere',
+    names: {
+      en: 'Tampere',
+      fi: 'Tampere',
+      sv: 'Tammerfors',
+    },
+    latitude: 61.4978,
+    longitude: 23.761,
+  },
+  {
+    id: 'turku',
+    name: 'Turku',
+    names: {
+      en: 'Turku',
+      fi: 'Turku',
+      sv: 'Åbo',
+    },
+    latitude: 60.4518,
+    longitude: 22.2666,
+  },
+  {
+    id: 'oulu',
+    name: 'Oulu',
+    names: {
+      en: 'Oulu',
+      fi: 'Oulu',
+      sv: 'Uleåborg',
+    },
+    latitude: 65.0121,
+    longitude: 25.4651,
+  },
 ];
+
+export function getPresetName(preset: CityPreset, locale: 'en' | 'fi' | 'sv'): string {
+  return preset.names[locale] ?? preset.name;
+}
 
 export const FINLAND_BOUNDS = {
   minLat: 59,

@@ -16,16 +16,16 @@ Offline-first web app for finding the nearest pharmacy in Finland. Shares the ex
 ## 2. Modals & Flows
 
 1. **Manual Location Picker (Modal)**
-   - City presets:
-     - Helsinki Central (`60.1699, 24.9384`)
-     - Espoo Tapiola (`60.1756, 24.8058`)
-     - Tampere (`61.4978, 23.7610`)
-     - Turku (`60.4518, 22.2666`)
-     - Oulu (`65.0121, 25.4651`)
+   - City presets (localized in `EN` / `FI` / `SV`):
+     - Helsinki Central / Helsingin keskusta / Helsingfors centrum (`60.1699, 24.9384`)
+     - Espoo, Tapiola / Esbo, Hagalund (`60.1756, 24.8058`)
+     - Tampere / Tammerfors (`61.4978, 23.7610`)
+     - Turku / Åbo (`60.4518, 22.2666`)
+     - Oulu / Uleåborg (`65.0121, 25.4651`)
    - Custom latitude/longitude input with basic validation.
 2. **Pharmacy Detail Modal**
    - Name, status badge, formatted distance, full address (`address`, `postcode`, `city`).
-   - Raw OSM `opening_hours` string + note that evaluation uses `Europe/Helsinki` time.
+   - Canonical OSM `opening_hours` formatted and localized at render time (multiline `EN` / `FI` / `SV`, preserving quoted comments verbatim) + note that evaluation uses `Europe/Helsinki` time.
    - Explicit actions: `Directions` (external OpenStreetMap link), `Call` (when phone present), `Website` (when website present, `rel="noopener noreferrer"`).
 
 ## 3. Core States

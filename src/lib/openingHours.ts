@@ -309,6 +309,7 @@ export function isOpenAtInstant(
 }
 
 export type OpenStatus = 'open' | 'closed' | 'unknown';
+export type DisplayLocale = 'en' | 'fi' | 'sv';
 
 export function getOpenStatus(
   openingHours: string | null | undefined,
@@ -318,6 +319,108 @@ export function getOpenStatus(
   if (result === true) return 'open';
   if (result === false) return 'closed';
   return 'unknown';
+}
+
+const HOURS_TOKENS: Readonly<Record<DisplayLocale, Readonly<Record<string, string>>>> = {
+  en: {
+    Mo: 'Mon',
+    Tu: 'Tue',
+    We: 'Wed',
+    Th: 'Thu',
+    Fr: 'Fri',
+    Sa: 'Sat',
+    Su: 'Sun',
+    PH: 'Public holidays',
+    off: 'Closed',
+    closed: 'Closed',
+  },
+  fi: {
+    Mo: 'ma',
+    Tu: 'ti',
+    We: 'ke',
+    Th: 'to',
+    Fr: 'pe',
+    Sa: 'la',
+    Su: 'su',
+    PH: 'pyhäpäivinä',
+    off: 'suljettu',
+    closed: 'suljettu',
+  },
+  sv: {
+    Mo: 'mån',
+    Tu: 'tis',
+    We: 'ons',
+    Th: 'tor',
+    Fr: 'fre',
+    Sa: 'lör',
+    Su: 'sön',
+    PH: 'helgdagar',
+    off: 'stängt',
+    closed: 'stängt',
+  },
+};
+
+const OPEN_24_7_LABEL: Readonly<Record<DisplayLocale, string>> = {
+  en: 'Open 24/7',
+  fi: 'Avoinna 24/7',
+  sv: 'Öppet 24/7',
+};
+
+const TOKEN_RE = /\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|closed)\b/g;
+
+function splitRulesOutsideQuotes(value: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+      current += ch;
+    } else if (ch === ';' && !inQuotes) {
+      if (current.trim()) parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+/**
+ * Render-time formatter for canonical OSM opening_hours strings.
+ * Keeps shared/data/pharmacies.json canonical while displaying clean,
+ * localized weekday & status lines in EN, FI, and SV.
+ * Quoted comments (e.g. "kesäisin") are preserved verbatim.
+ */
+export function formatOpeningHours(
+  openingHours: string | null | undefined,
+  locale: DisplayLocale,
+): string[] {
+  if (!openingHours) return [];
+  const trimmed = openingHours.trim();
+  if (!trimmed) return [];
+  if (trimmed === '24/7') return [OPEN_24_7_LABEL[locale]];
+
+  const tokenMap = HOURS_TOKENS[locale];
+  const rules = splitRulesOutsideQuotes(trimmed);
+
+  return rules.map((rule) => {
+    if (rule === '24/7') return OPEN_24_7_LABEL[locale];
+    // Split on double-quoted segments so odd indexes are quoted comments preserved verbatim.
+    const segments = rule.split(/("[^"]*")/);
+    return segments
+      .map((segment, index) => {
+        if (index % 2 === 1) return segment;
+        return segment
+          .replace(/,(?=\S)/g, ', ')
+          .replace(TOKEN_RE, (match) => tokenMap[match] ?? match)
+          .replace(/\s+/g, ' ');
+      })
+      .join('')
+      .trim();
+  });
 }
 
 export { DAY_CODES };

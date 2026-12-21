@@ -60,12 +60,18 @@ body,
   background: var(--color-surface);
   border: 1px solid var(--color-hairline);
   box-shadow: 0 2px 8px rgba(11, 27, 49, 0.03);
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
 }
 
 .pharmacy-card:hover {
   background: var(--color-surface-hover);
   border-color: #B9C2D4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pharmacy-card:active {
+    transform: scale(0.995);
+  }
 }
 
 .pharmacy-card-selected {

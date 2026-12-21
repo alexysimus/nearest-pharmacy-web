@@ -171,7 +171,7 @@ export function PharmacyList({
                   cardRefs.current.delete(pharmacy.id);
                 }
               }}
-              className={`pharmacy-card rounded-2xl p-3.5 ${isSelected ? 'pharmacy-card-selected' : ''}`}
+              className={`pharmacy-card relative cursor-pointer rounded-2xl p-3.5 ${isSelected ? 'pharmacy-card-selected' : ''}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <button
@@ -184,7 +184,7 @@ export function PharmacyList({
                     }
                   }}
                   aria-pressed={isSelected}
-                  className="min-w-0 flex-1 rounded-lg text-left"
+                  className="min-w-0 flex-1 rounded-lg text-left after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#1FB3A6] focus-visible:after:outline-offset-2"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <span className="text-base font-semibold leading-snug text-[#0B1B31]">
@@ -205,7 +205,7 @@ export function PharmacyList({
                 <button
                   type="button"
                   onClick={() => onOpenDetail(pharmacy)}
-                  className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-[#E7EAF0] bg-white px-3 text-[13px] font-medium text-[#12315E] hover:bg-[#FAFBFD]"
+                  className="relative z-10 inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-[#E7EAF0] bg-white px-3 text-[13px] font-medium text-[#12315E] hover:bg-[#FAFBFD]"
                 >
                   {t(locale, 'detailsButton')}
                 </button>
