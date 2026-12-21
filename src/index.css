@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+:root {
+  --color-ground: #FBF8F5;
+  --color-ground-alt: #F5F6F9;
+  --color-glow-peach: #FEC7AB;
+  --color-glow-sky: #B0D9FF;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #FAFBFD;
+  --color-hairline: #E7EAF0;
+  --color-ink-primary: #0B1B31;
+  --color-ink-body: #33415C;
+  --color-ink-muted: #66738D;
+  --color-action-primary: #0F1012;
+  --color-action-primary-text: #FFFFFF;
+  --color-lang-pill-bg: #E9F6FF;
+  --color-lang-pill-text: #12315E;
+
+  --status-open-text: #0B7C74;
+  --status-open-bg: #D7F1EF;
+  --status-open-dot: #1FB3A6;
+  --status-unknown-text: #97660B;
+  --status-unknown-bg: rgba(151, 102, 11, 0.09);
+  --status-unknown-dot: #C98A12;
+  --status-closed-text: #B42318;
+  --status-closed-bg: rgba(180, 35, 24, 0.07);
+  --status-closed-dot: #B42318;
+
+  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-ground);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-ground-alt);
+}
+
+.ambient-header {
+  background:
+    radial-gradient(ellipse 80% 75% at 8% 0%, rgba(254, 199, 171, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 70% at 96% 6%, rgba(176, 217, 255, 0.48) 0%, transparent 60%),
+    linear-gradient(180deg, var(--color-ground) 0%, var(--color-surface) 100%);
+}
+
+.pharmacy-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 2px 8px rgba(11, 27, 49, 0.03);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pharmacy-card:hover {
+  background: var(--color-surface-hover);
+  border-color: #B9C2D4;
+}
+
+.pharmacy-card-selected {
+  background: #F4FAFF;
+  border-color: var(--status-open-dot);
+  box-shadow: 0 0 0 2px rgba(31, 179, 166, 0.18);
+}
+
+.status-badge-open {
+  color: var(--status-open-text);
+  background: var(--status-open-bg);
+}
+.status-dot-open {
+  background: var(--status-open-dot);
+}
+
+.status-badge-unknown {
+  color: var(--status-unknown-text);
+  background: var(--status-unknown-bg);
+  border: 1px solid rgba(151, 102, 11, 0.22);
+}
+.status-dot-unknown {
+  background: var(--status-unknown-dot);
+}
+
+.status-badge-closed {
+  color: var(--status-closed-text);
+  background: var(--status-closed-bg);
+  border: 1px solid rgba(180, 35, 24, 0.2);
+}
+.status-dot-closed {
+  background: var(--status-closed-dot);
+}
+
+/* Native modal dialog best practices: pure CSS background scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(11, 27, 49, 0.38);
+  backdrop-filter: blur(2px);
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(100vw - 24px), 30rem);
+  max-height: min(calc(100dvh - 32px), 44rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  box-shadow: 0 24px 60px rgba(11, 27, 49, 0.22);
+  overflow: hidden;
+}
+
+/* Mobile HSL-style bottom sheet */
+.mobile-sheet {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mobile-sheet.dragging {
+  transition: none;
+}
+
+/* Focus rings */
+:is(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--status-open-dot);
+  outline-offset: 2px;
+}
+
+/* Keep Leaflet controls clean and aligned with palette */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #EEF2F6;
+}
+
+.leaflet-control-attribution {
+  font-size: 11px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: var(--color-ink-body) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-lang-pill-text) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sheet,
+  .pharmacy-card,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
