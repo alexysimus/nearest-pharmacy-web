@@ -2,10 +2,10 @@
 
 Offline-first web app for finding the nearest pharmacy in Finland. Shares the exact dataset, opening-hours rules, fixtures, copy, and design tokens in `shared/` with the sibling SwiftUI app (`alexysimus/nearest-pharmacy-ios`).
 
-## 1. Layout (Option B: Split / Sheet Hybrid)
+## 1. Layout (Split Desktop / Sheet Mobile)
 
 - **Desktop (`>= 1024px`):** Side-by-side Split View.
-  - Left panel: Calm ambient header with `FI | EN | SV` toggle, location status bar (`Use my location`, `Change location`), search box, `Open now` filter + result count, top 10 pharmacy cards + `Show more` button, privacy & ODbL footer.
+  - Left panel: Calm ambient header with `FI | EN | SV` toggle, location status bar (`Use location`, `Change location`), search box, `Open now` filter + result count, top 10 pharmacy cards + `Show more` button, privacy & ODbL footer.
   - Right panel: Full-height interactive Leaflet map (OpenStreetMap standard tiles with subtle calm Nordic CSS filter) covering all of Finland, status-colored pharmacy pins, user location marker, `Locate me` button, linked `© OpenStreetMap contributors` attribution, and inline offline notice if tiles cannot load.
 - **Mobile (`< 1024px`):** Seamless Map + Bottom Sheet with drag pill merged directly into the Nordic gradient header:
   - Collapsed (~76px visible: pill + title + count only; language toggle stays inside expanded body).
@@ -30,7 +30,7 @@ Offline-first web app for finding the nearest pharmacy in Finland. Shares the ex
 
 ## 3. Core States
 
-- **Default / GPS Not Requested:** Never block first load with a browser permission prompt. Falls back cleanly to Helsinki Central (`60.1699, 24.9384`) with a clear banner, 1-tap `Use my location`, and `Change location`.
+- **Default / GPS Not Requested:** Never block first load with a browser permission prompt. Falls back cleanly to Helsinki Central (`60.1699, 24.9384`) with a clear banner, 1-tap `Use location`, and `Change location`.
 - **GPS Granted:** Coordinates stored in memory only; banner shows `Using your location`; map centers on user.
 - **GPS Denied / Unavailable:** Graceful fallback banner + manual picker CTA.
 - **Offline / Tile Load Failure:** Pharmacy list, search, and `Open now` continue working immediately; map area shows a clear inline offline message instead of a blank grid.

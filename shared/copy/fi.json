@@ -25,7 +25,7 @@
   "locationCustomLat": "Leveysaste",
   "locationCustomLon": "Pituusaste",
   "locationApplyCustom": "Käytä koordinaatteja",
-  "locationInvalidCoords": "Anna kelvolliset koordinaatit.",
+  "locationInvalidCoords": "Anna kelvolliset koordinaatit Suomesta tai sen lähialueilta.",
   "resultsCount": "{count} apteekkia",
   "resultsCountSingle": "{count} apteekki",
   "emptyOpenNowTitle": "Lähellä ei ole vahvistetusti avoinna olevia apteekkeja",

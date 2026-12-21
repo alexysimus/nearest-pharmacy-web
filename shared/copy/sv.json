@@ -25,7 +25,7 @@
   "locationCustomLat": "Latitud",
   "locationCustomLon": "Longitud",
   "locationApplyCustom": "Använd koordinater",
-  "locationInvalidCoords": "Ange giltiga koordinater.",
+  "locationInvalidCoords": "Ange giltiga koordinater i Finland eller i närheten.",
   "resultsCount": "{count} apotek",
   "resultsCountSingle": "{count} apotek",
   "emptyOpenNowTitle": "Inga bekräftat öppna apotek i närheten",

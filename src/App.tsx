@@ -57,7 +57,7 @@ export default function App() {
 
   const geo = useGeolocation(handleGpsCoords);
 
-  // Step 2b: Keep <html lang>, document.title, and localStorage synced in place
+  // Keep <html lang>, document.title, and localStorage synced in place
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = t(locale, 'appTitle');
@@ -92,7 +92,7 @@ export default function App() {
     [sheet],
   );
 
-  // Pure Option A (Apple Maps style): pin tap highlights pin & opens Detail Dialog directly
+  // Pin tap highlights the marker and opens the detail dialog directly
   // without expanding the nearby list or yanking the mobile bottom sheet open.
   const handleSelectFromMap = useCallback(
     (id: string) => {

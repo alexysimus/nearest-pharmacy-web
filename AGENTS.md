@@ -22,7 +22,7 @@ Self-contained product and engineering guardrails for both human contributors an
 - Keep local search lightweight and dependency-free (no Fuse.js): Unicode NFD diacritic folding, multi-token AND, compact no-space match, Finnish double-letter/1-typo tolerance, and FI/SV major-city aliases.
 
 ## 4. Accessibility, New-User-First UX & Repo Hygiene
-- Never block launch behind mandatory location permissions or setup forms. Default cleanly to Helsinki Central (`60.1699, 24.9384`) with a clear banner, 1-tap `Use my location`, and a manual city/coordinate picker.
+- Never block launch behind mandatory location permissions or setup forms. Default cleanly to Helsinki Central (`60.1699, 24.9384`) with a clear banner, 1-tap `Use location`, and a manual city/coordinate picker.
 - Support both drag gestures and a 1-tap handle toggle on the mobile bottom sheet.
 - Self-explaining empty states with a clear next action (e.g., turning off `Open now` or clearing search).
 - Maintain >= 44px touch targets, semantic landmarks, keyboard navigation with visible focus rings, and ARIA live regions.

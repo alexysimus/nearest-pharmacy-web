@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "Calm Nordic medical UI palette (v2)",
+    "source": "Calm Nordic medical UI palette",
     "description": "Single source of truth for Web (Tailwind/CSS) and iOS (SwiftUI) colors, typography, spacing, and radii."
   },
   "color": {
