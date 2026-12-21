@@ -1,0 +1,241 @@
+{
+  "version": "1.0.0",
+  "timezone": "Europe/Helsinki",
+  "description": "Shared cross-platform contract fixtures verified by Python, Web (Vitest), and iOS (XCTest).",
+  "openingHoursCases": [
+    {
+      "id": "missing-null",
+      "openingHours": null,
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": null,
+      "note": "Missing hours must be unknown, never closed."
+    },
+    {
+      "id": "missing-empty",
+      "openingHours": "",
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": null,
+      "note": "Empty hours string must be unknown."
+    },
+    {
+      "id": "always-open-24-7",
+      "openingHours": "24/7",
+      "instantUtc": "2026-12-20T08:00:00Z",
+      "expected": true,
+      "note": "Plain 24/7."
+    },
+    {
+      "id": "selector-24-7-ph",
+      "openingHours": "Mo-Su,PH 24/7",
+      "instantUtc": "2026-12-25T21:30:00Z",
+      "expected": true,
+      "note": "24/7 including Finnish public holidays (Christmas night)."
+    },
+    {
+      "id": "weekday-open-helsinki-morning",
+      "openingHours": "Mo-Fr 08:00-20:00; Sa 09:00-18:00; Su 10:00-16:00",
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": true,
+      "note": "2026-12-14 08:00 UTC = 10:00 EET Monday."
+    },
+    {
+      "id": "weekday-closed-helsinki-evening",
+      "openingHours": "Mo-Fr 08:00-20:00; Sa 09:00-18:00; Su 10:00-16:00",
+      "instantUtc": "2026-12-14T18:30:00Z",
+      "expected": false,
+      "note": "2026-12-14 18:30 UTC = 20:30 EET Monday."
+    },
+    {
+      "id": "tz-winter-midnight-boundary",
+      "openingHours": "Mo-Fr 08:00-20:00; Sa 00:00-02:00",
+      "instantUtc": "2026-12-18T22:30:00Z",
+      "expected": true,
+      "note": "2026-12-18 22:30 UTC = 2026-12-19 00:30 EET Saturday (UTC+2)."
+    },
+    {
+      "id": "tz-summer-midnight-boundary",
+      "openingHours": "Mo-Fr 08:00-20:00; Sa 01:00-02:00",
+      "instantUtc": "2026-06-12T22:30:00Z",
+      "expected": true,
+      "note": "2026-06-12 22:30 UTC = 2026-06-13 01:30 EEST Saturday (UTC+3)."
+    },
+    {
+      "id": "no-day-selector",
+      "openingHours": "08:00-20:00",
+      "instantUtc": "2026-12-20T08:00:00Z",
+      "expected": true,
+      "note": "No day selector means every day."
+    },
+    {
+      "id": "split-ranges-closed-lunch",
+      "openingHours": "Mo,We,Fr 08:00-12:00,13:00-20:00",
+      "instantUtc": "2026-12-14T10:30:00Z",
+      "expected": false,
+      "note": "2026-12-14 10:30 UTC = 12:30 EET Monday (lunch gap)."
+    },
+    {
+      "id": "overnight-spill-open",
+      "openingHours": "Fr 18:00-02:00",
+      "instantUtc": "2026-12-18T23:30:00Z",
+      "expected": true,
+      "note": "2026-12-18 23:30 UTC = 2026-12-19 01:30 EET Saturday (spill from Friday)."
+    },
+    {
+      "id": "overnight-spill-closed-after",
+      "openingHours": "Fr 18:00-02:00",
+      "instantUtc": "2026-12-19T00:00:00Z",
+      "expected": false,
+      "note": "2026-12-19 00:00 UTC = 02:00 EET Saturday (exclusive end)."
+    },
+    {
+      "id": "midnight-24-00",
+      "openingHours": "Mo-Su 08:00-24:00",
+      "instantUtc": "2026-12-14T21:30:00Z",
+      "expected": true,
+      "note": "2026-12-14 21:30 UTC = 23:30 EET Monday."
+    },
+    {
+      "id": "wrapping-day-range",
+      "openingHours": "Fr-Mo 09:00-17:00",
+      "instantUtc": "2026-12-20T08:00:00Z",
+      "expected": true,
+      "note": "Sunday 10:00 EET inside Fr-Mo wrap."
+    },
+    {
+      "id": "later-rule-override-off",
+      "openingHours": "Mo-Fr 08:00-20:00; We off",
+      "instantUtc": "2026-12-16T08:00:00Z",
+      "expected": false,
+      "note": "Wednesday 10:00 EET overridden by We off."
+    },
+    {
+      "id": "later-rule-override-shorter",
+      "openingHours": "Mo-Fr 08:00-20:00; We 12:00-16:00",
+      "instantUtc": "2026-12-16T08:00:00Z",
+      "expected": false,
+      "note": "Wednesday 10:00 EET overridden by shorter 12:00-16:00."
+    },
+    {
+      "id": "ph-off-independence-day",
+      "openingHours": "Mo-Su 09:00-21:00; PH off",
+      "instantUtc": "2026-12-06T08:00:00Z",
+      "expected": false,
+      "note": "Finnish Independence Day 2026-12-06 10:00 EET."
+    },
+    {
+      "id": "ph-su-and-off",
+      "openingHours": "Mo-Su 09:00-21:00; PH Su off",
+      "instantUtc": "2026-12-06T08:00:00Z",
+      "expected": false,
+      "note": "2026-12-06 is both PH and Sunday."
+    },
+    {
+      "id": "ph-su-normal-sunday-open",
+      "openingHours": "Mo-Su 09:00-21:00; PH Su off",
+      "instantUtc": "2026-12-20T08:00:00Z",
+      "expected": true,
+      "note": "Normal Sunday 2026-12-20 10:00 EET stays open."
+    },
+    {
+      "id": "ph-or-su-christmas-hours",
+      "openingHours": "Mo-Fr 09:00-21:00; Sa 09:00-18:00; Su,PH 10:00-16:00",
+      "instantUtc": "2026-12-25T08:00:00Z",
+      "expected": true,
+      "note": "Christmas Day 2026-12-25 10:00 EET."
+    },
+    {
+      "id": "ph-midsummer-eve-off",
+      "openingHours": "Mo-Su 09:00-21:00; PH off",
+      "instantUtc": "2026-06-19T07:00:00Z",
+      "expected": false,
+      "note": "Midsummer Eve 2026-06-19 10:00 EEST."
+    },
+    {
+      "id": "unsupported-school-holiday",
+      "openingHours": "Mo-Fr 08:00-20:00; SH off",
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": null,
+      "note": "School holiday syntax returns unknown."
+    },
+    {
+      "id": "unsupported-seasonal",
+      "openingHours": "Jun-Aug Mo-Fr 08:00-20:00",
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": null,
+      "note": "Month/season syntax returns unknown."
+    },
+    {
+      "id": "unsupported-open-ended",
+      "openingHours": "Mo-Fr 08:00+",
+      "instantUtc": "2026-12-14T08:00:00Z",
+      "expected": null,
+      "note": "Open-ended syntax returns unknown."
+    }
+  ],
+  "distanceCases": [
+    {
+      "id": "same-point-zero",
+      "lat1": 60.1699,
+      "lon1": 24.9384,
+      "lat2": 60.1699,
+      "lon2": 24.9384,
+      "expectedKm": 0.0,
+      "toleranceKm": 0.001
+    },
+    {
+      "id": "helsinki-to-espoo-tapiola",
+      "lat1": 60.1699,
+      "lon1": 24.9384,
+      "lat2": 60.1756,
+      "lon2": 24.8058,
+      "expectedKm": 7.367,
+      "toleranceKm": 0.05
+    },
+    {
+      "id": "helsinki-to-tampere",
+      "lat1": 60.1699,
+      "lon1": 24.9384,
+      "lat2": 61.4978,
+      "lon2": 23.761,
+      "expectedKm": 160.96,
+      "toleranceKm": 0.5
+    }
+  ],
+  "rankingCase": {
+    "userLat": 60.1699,
+    "userLon": 24.9384,
+    "pharmacies": [
+      {
+        "id": "node/3",
+        "name": "Beta Apteekki",
+        "latitude": 60.1709,
+        "longitude": 24.9384
+      },
+      {
+        "id": "node/2",
+        "name": "alpha Apteekki",
+        "latitude": 60.1709,
+        "longitude": 24.9384
+      },
+      {
+        "id": "node/1",
+        "name": "Alpha Apteekki",
+        "latitude": 60.1709,
+        "longitude": 24.9384
+      },
+      {
+        "id": "node/4",
+        "name": "Near Apteekki",
+        "latitude": 60.17,
+        "longitude": 24.9384
+      }
+    ],
+    "expectedOrder": [
+      "node/4",
+      "node/1",
+      "node/2",
+      "node/3"
+    ],
+    "note": "Distance ascending, tie-break by (name.casefold(), id)."
+  }
+}

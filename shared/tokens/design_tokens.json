@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "source": "Calm Nordic medical UI palette (v2)",
+    "description": "Single source of truth for Web (Tailwind/CSS) and iOS (SwiftUI) colors, typography, spacing, and radii."
+  },
+  "color": {
+    "ground": "#FBF8F5",
+    "groundAlt": "#F5F6F9",
+    "glowPeach": "#FEC7AB",
+    "glowSky": "#B0D9FF",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#FAFBFD",
+    "hairline": "#E7EAF0",
+    "inkPrimary": "#0B1B31",
+    "inkBody": "#33415C",
+    "inkMuted": "#66738D",
+    "actionPrimary": "#0F1012",
+    "actionPrimaryText": "#FFFFFF",
+    "langPillActiveBg": "#E9F6FF",
+    "langPillActiveText": "#12315E",
+    "status": {
+      "open": {
+        "text": "#0B7C74",
+        "bg": "#D7F1EF",
+        "dot": "#1FB3A6"
+      },
+      "unknown": {
+        "text": "#97660B",
+        "bg": "rgba(151, 102, 11, 0.09)",
+        "bgHex": "#F7F0E4",
+        "dot": "#C98A12"
+      },
+      "closed": {
+        "text": "#B42318",
+        "bg": "rgba(180, 35, 24, 0.07)",
+        "bgHex": "#FAEEED",
+        "dot": "#B42318"
+      }
+    }
+  },
+  "typography": {
+    "webFontFamily": "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "iosFontFamily": "SF Pro",
+    "sizes": {
+      "title": 24,
+      "sectionTitle": 17,
+      "cardTitle": 16,
+      "body": 14,
+      "meta": 13,
+      "badge": 12
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "pill": 9999
+  },
+  "touchTargetMinPt": 44
+}
