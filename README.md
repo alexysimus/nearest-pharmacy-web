@@ -1,12 +1,20 @@
 # Nearest Pharmacy (Finland) - Web App
 
-Offline-first React + TypeScript web app that finds the nearest pharmacy in Finland, sorted by distance with accurate `Europe/Helsinki` opening-hours evaluation and an interactive OpenStreetMap map.
+You just received a prescription and need to know which pharmacy near you is open right now, especially in the evening, on a weekend, or on a public holiday. In Finland, electronic prescriptions go to the national Prescription Centre (*Reseptikeskus*) and can be dispensed at any pharmacy, so finding an open one nearby is the final step after a consultation (this is an independent utility with no affiliation to any healthcare provider).
 
 Sibling iOS app (native SwiftUI sharing the exact same `shared/` contract):
 **[alexysimus/nearest-pharmacy-ios](https://github.com/alexysimus/nearest-pharmacy-ios)**
 
 Live Demo (GitHub Pages):
 **[alexysimus.github.io/nearest-pharmacy-web](https://alexysimus.github.io/nearest-pharmacy-web/)**
+
+## Privacy Posture
+
+- **On-device location only:** Coordinates come from the browser Geolocation API only after you tap `Use location` or `Locate me`. Location stays strictly in memory on your device and is never sent to any search or routing API.
+- **No account, no trackers, no cookies:** Zero analytics SDKs and zero API keys.
+- **Offline-first dataset:** All 765 pharmacies ship with the app bundle. Opening hours, distance sorting, and search work offline.
+- **Minimal map tile requests:** Map tiles load on demand from OpenStreetMap (`tile.openstreetmap.org`) with `referrerPolicy="strict-origin-when-cross-origin"` (origin only, per OSMF Tile Usage Policy) and visible linked `© OpenStreetMap contributors` attribution.
+- **Explicit external handoff:** Directions, phone calls (`tel:`), and pharmacy websites open only when you tap them.
 
 ## Quick Start
 
@@ -39,6 +47,13 @@ npm run build
 - **Honest Hours Evaluation:** Opening hours are always evaluated in explicit `Europe/Helsinki` time, including Finnish public holidays. Missing or unsupported OSM syntax always shows `Hours unknown` (never `Closed`).
 - **Lightweight Nordic Search:** Zero-dependency search supporting diacritic folding (`toolo` -> `Töölön apteekki`), compact no-space match (`yliopistonapteekki`), Finnish double-letter/1-typo tolerance (`tolo`, `kampi`), and FI/SV city aliases (`Helsingfors` <-> `Helsinki`).
 
-## Data Attribution & Coverage
+## Languages
 
-Data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed under ODbL. Community-maintained OSM coverage may differ slightly from the official Fimea pharmacy register; both apps note this in the footer.
+UI copy, city presets, distance formatting (`1.9 km` EN vs `1,9 km` FI/SV), and opening hours are localized across **English, Finnish, and Swedish** (Swedish is a national language of Finland).
+
+## Data Provenance & Honest Limits
+
+- **Source & date:** Snapshot of **765 Finnish pharmacies** generated on **2026-12-21** from the OpenStreetMap Overpass API (`amenity=pharmacy`, `ISO3166-1=FI`). Data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+- **Opening-hours coverage:** **623 of 765** records include an `opening_hours` tag (**142 missing**, 18.6%). Of those 623 tags, **590 parse cleanly (94.7%)**; **33** use unsupported syntax (such as seasonal or school-holiday rules) and are always shown as `Hours unknown` rather than `Closed`.
+- **Opening hours can be wrong:** Community-maintained OpenStreetMap data may differ from the official Fimea pharmacy register and does not reflect sudden closures or holiday changes. Verify before travelling far.
+- **What this app does not do:** No medical advice, no prescription lookup, and no medicine stock information.
